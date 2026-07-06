@@ -1,7 +1,17 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --turbopack --yes)"
+      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --turbopack --yes)",
+      "Bash(find ~ -iname \"*.cursor*\" -maxdepth 4 -type d 2>/dev/null | grep -v node_modules)",
+      "Read(//Users/lioneljones/**)",
+      "Bash(find /Users/lioneljones/.cursor -iname \"*skill*\" 2>/dev/null)",
+      "Read(//Users/lioneljones/.cursor/**)",
+      "Bash(mkdir -p /Users/lioneljones/DevProjects/Programming/AIProjects/FlashCardCursor/.claude/skills/generate-cursor-rules)",
+      "Bash(cp /Users/lioneljones/DevProjects/Programming/AIProjects/FlashCardCursor/.cursor/skills/generate-cursor-rules/examples.md /Users/lioneljones/DevProjects/Programming/AIProjects/FlashCardCursor/.claude/skills/generate-cursor-rules/examples.md)",
+      "Bash(cp /Users/lioneljones/DevProjects/Programming/AIProjects/FlashCardCursor/.cursor/skills/generate-cursor-rules/templates.md /Users/lioneljones/DevProjects/Programming/AIProjects/FlashCardCursor/.claude/skills/generate-cursor-rules/templates.md)"
+    ],
+    "additionalDirectories": [
+      "/Users/lioneljones/DevProjects/Programming/AIProjects/FlashCardCursor/.claude/skills"
     ]
   }
 }
