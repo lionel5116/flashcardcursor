@@ -1,0 +1,116 @@
+import { auth } from "@clerk/nextjs/server";
+import { ArrowLeftIcon } from "lucide-react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import type { Deck, Flashcard } from "@/lib/types";
+
+async function getDeck(deckId: string, userId: string): Promise<Deck | null> {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/decks/${deckId}`,
+    {
+      headers: { "x-clerk-user-id": userId },
+      cache: "no-store",
+    }
+  );
+
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Failed to load deck (${res.status})`);
+
+  return res.json();
+}
+
+async function getCards(
+  deckId: string,
+  userId: string
+): Promise<Flashcard[]> {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/decks/${deckId}/cards`,
+    {
+      headers: { "x-clerk-user-id": userId },
+      cache: "no-store",
+    }
+  );
+
+  if (!res.ok) throw new Error(`Failed to load cards (${res.status})`);
+
+  return res.json();
+}
+
+export default async function DeckPage({
+  params,
+}: {
+  params: Promise<{ deckId: string }>;
+}) {
+  const { deckId } = await params;
+  // proxy.ts already runs auth.protect() on this route, so userId is
+  // guaranteed to be set here.
+  const { userId } = await auth();
+
+  const deck = await getDeck(deckId, userId as string);
+  if (!deck) {
+    notFound();
+  }
+
+  const cards = await getCards(deckId, userId as string);
+
+  return (
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 bg-background px-6 py-10 sm:px-10">
+      <Button
+        variant="ghost"
+        size="sm"
+        className="w-fit"
+        nativeButton={false}
+        render={<Link href="/dashboard" />}
+      >
+        <ArrowLeftIcon />
+        Back to decks
+      </Button>
+
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+          {deck.title}
+        </h1>
+        {deck.description && (
+          <p className="text-muted-foreground">{deck.description}</p>
+        )}
+        <p className="mt-1 text-sm text-muted-foreground">
+          {cards.length} card{cards.length === 1 ? "" : "s"}
+        </p>
+      </div>
+
+      {cards.length === 0 ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border py-24 text-center">
+          <p className="text-foreground">No cards yet</p>
+          <p className="text-sm text-muted-foreground">
+            This deck doesn&apos;t have any cards yet.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {cards.map((card) => (
+            <Card key={card.id}>
+              <CardHeader>
+                <CardTitle className="text-xs font-normal text-muted-foreground">
+                  Front
+                </CardTitle>
+                <p className="text-base text-foreground">{card.front}</p>
+              </CardHeader>
+              <CardContent className="border-t border-border pt-(--card-spacing)">
+                <p className="mb-1 text-xs text-muted-foreground">Back</p>
+                <p className="text-foreground">{card.back}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
