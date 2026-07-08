@@ -1,8 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, PencilIcon, PlayIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,7 +11,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import type { Deck, Flashcard } from "@/lib/types";
+
+import { AddCardDialog } from "./add-card-dialog";
 
 async function getDeck(deckId: string, userId: string): Promise<Deck | null> {
   const res = await fetch(
@@ -74,17 +78,46 @@ export default async function DeckPage({
         Back to decks
       </Button>
 
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-          {deck.title}
-        </h1>
-        {deck.description && (
-          <p className="text-muted-foreground">{deck.description}</p>
-        )}
-        <p className="mt-1 text-sm text-muted-foreground">
-          {cards.length} card{cards.length === 1 ? "" : "s"}
-        </p>
-      </div>
+      <Card>
+        <CardHeader>
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-2">
+              <CardTitle className="text-2xl font-semibold">
+                {deck.title}
+              </CardTitle>
+              {deck.description && (
+                <p className="text-muted-foreground">{deck.description}</p>
+              )}
+              <div className="flex gap-2 pt-1">
+                <Badge variant="secondary">
+                  {cards.length} card{cards.length === 1 ? "" : "s"}
+                </Badge>
+                <Badge variant="secondary">
+                  Created {new Date(deck.created_at).toLocaleDateString()}
+                </Badge>
+              </div>
+            </div>
+            <Button variant="outline" size="sm">
+              <PencilIcon />
+              Edit
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-3 border-t border-border pt-(--card-spacing)">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-foreground">Study Progress</span>
+            <span className="text-muted-foreground">0%</span>
+          </div>
+          <Progress value={0} />
+          <div className="flex gap-2 pt-2">
+            <Button className="flex-1">
+              <PlayIcon />
+              Start Study Session
+            </Button>
+            <AddCardDialog deckId={deckId} userId={userId as string} />
+          </div>
+        </CardContent>
+      </Card>
 
       {cards.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border py-24 text-center">
