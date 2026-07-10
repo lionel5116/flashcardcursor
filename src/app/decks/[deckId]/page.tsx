@@ -1,5 +1,5 @@
 import { auth } from "@clerk/nextjs/server";
-import { ArrowLeftIcon, PencilIcon, PlayIcon } from "lucide-react";
+import { ArrowLeftIcon } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
+  CardAction,
   CardContent,
   CardHeader,
   CardTitle,
@@ -15,6 +16,10 @@ import { Progress } from "@/components/ui/progress";
 import type { Deck, Flashcard } from "@/lib/types";
 
 import { AddCardDialog } from "./add-card-dialog";
+import { DeleteCardDialog } from "./delete-card-dialog";
+import { EditCardDialog } from "./edit-card-dialog";
+import { EditDeckDialog } from "./edit-deck-dialog";
+import { StudySessionDialog } from "./study-session-dialog";
 
 async function getDeck(deckId: string, userId: string): Promise<Deck | null> {
   const res = await fetch(
@@ -97,10 +102,7 @@ export default async function DeckPage({
                 </Badge>
               </div>
             </div>
-            <Button variant="outline" size="sm">
-              <PencilIcon />
-              Edit
-            </Button>
+            <EditDeckDialog deck={deck} userId={userId as string} />
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 border-t border-border pt-(--card-spacing)">
@@ -110,10 +112,7 @@ export default async function DeckPage({
           </div>
           <Progress value={0} />
           <div className="flex gap-2 pt-2">
-            <Button className="flex-1">
-              <PlayIcon />
-              Start Study Session
-            </Button>
+            <StudySessionDialog cards={cards} />
             <AddCardDialog deckId={deckId} userId={userId as string} />
           </div>
         </CardContent>
@@ -135,6 +134,10 @@ export default async function DeckPage({
                   Front
                 </CardTitle>
                 <p className="text-base text-foreground">{card.front}</p>
+                <CardAction className="flex gap-1">
+                  <EditCardDialog card={card} userId={userId as string} />
+                  <DeleteCardDialog cardId={card.id} userId={userId as string} />
+                </CardAction>
               </CardHeader>
               <CardContent className="border-t border-border pt-(--card-spacing)">
                 <p className="mb-1 text-xs text-muted-foreground">Back</p>
