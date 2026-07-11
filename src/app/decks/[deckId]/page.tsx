@@ -17,6 +17,7 @@ import type { Deck, Flashcard } from "@/lib/types";
 
 import { AddCardDialog } from "./add-card-dialog";
 import { DeleteCardDialog } from "./delete-card-dialog";
+import { DeleteDeckDialog } from "./delete-deck-dialog";
 import { EditCardDialog } from "./edit-card-dialog";
 import { EditDeckDialog } from "./edit-deck-dialog";
 import { StudySessionDialog } from "./study-session-dialog";
@@ -102,7 +103,10 @@ export default async function DeckPage({
                 </Badge>
               </div>
             </div>
-            <EditDeckDialog deck={deck} userId={userId as string} />
+            <div className="flex gap-2">
+              <EditDeckDialog deck={deck} userId={userId as string} />
+              <DeleteDeckDialog deck={deck} userId={userId as string} />
+            </div>
           </div>
         </CardHeader>
         <CardContent className="flex flex-col gap-3 border-t border-border pt-(--card-spacing)">
